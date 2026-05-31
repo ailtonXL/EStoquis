@@ -1,0 +1,12 @@
+<aside class="sidebar">
+  <nav class="sidebar__nav">
+    <a class="sidebar__link {% if request.resolver_match.url_name == 'inventory-dashboard' %}sidebar__link--active{% endif %}"
+       href="{% url 'inventory-dashboard' %}">
+      <span>&#9632;</span> Dashboard
+    </a>
+    <a class="sidebar__link {% if request.resolver_match.url_name == 'inventory-items' %}sidebar__link--active{% endif %}"
+       href="{% url 'inventory-items' %}">
+      <span>&#128230;</span> Produtos
+    </a>
+  </nav>
+</aside>

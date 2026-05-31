@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}EStoquis &mdash; API{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero__inner">
+    <h1 class="hero__title">Controle de estoque <span class="highlight">inteligente</span> para o seu negócio.</h1>
+    <p class="hero__sub">API REST construída com Django &amp; Python. Multi-tenant, segura e pronta para produção.</p>
+    <div class="hero__actions">
+      <a class="btn btn--primary" href="/admin/">Painel Admin</a>
+      <a class="btn btn--ghost" href="#endpoints">Ver Endpoints</a>
+    </div>
+  </div>
+  <div class="hero__badge-group">
+    <span class="pill pill--green">14 testes passando</span>
+    <span class="pill pill--blue">Django 5.2</span>
+    <span class="pill pill--purple">Python 3.12</span>
+  </div>
+</section>
+
+<section class="endpoints" id="endpoints">
+  <h2 class="section-title">Endpoints disponíveis</h2>
+  <div class="endpoint-grid">
+
+    <div class="endpoint-card">
+      <div class="endpoint-card__header">
+        <span class="method method--get">GET</span>
+        <code>/inventory/health/</code>
+      </div>
+      <p class="endpoint-card__desc">Verifica se o serviço de inventário está operacional.</p>
+      <span class="endpoint-card__tag">Público</span>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-card__header">
+        <span class="method method--post">POST</span>
+        <code>/auth/change-password/</code>
+      </div>
+      <p class="endpoint-card__desc">Altera a senha do usuário autenticado e libera o acesso completo ao sistema.</p>
+      <span class="endpoint-card__tag endpoint-card__tag--auth">Requer Login</span>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-card__header">
+        <span class="method method--get">GET</span>
+        <code>/admin/</code>
+      </div>
+      <p class="endpoint-card__desc">Painel de administração Django para gerenciar tenants, usuários e itens de estoque.</p>
+      <span class="endpoint-card__tag endpoint-card__tag--admin">Admin</span>
+    </div>
+
+  </div>
+</section>
+
+<section class="features">
+  <h2 class="section-title">Regras de Negócio</h2>
+  <div class="feature-grid">
+    <div class="feature-card">
+      <div class="feature-card__icon">&#128274;</div>
+      <h3>Multi-Tenant</h3>
+      <p>Cada empresa opera em seu próprio contexto. Desativar um tenant bloqueia <em>todos</em> os usuários vinculados automaticamente.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-card__icon">&#128273;</div>
+      <h3>Primeiro Acesso</h3>
+      <p>Usuários novos recebem senha provisória. O acesso ao estoque fica bloqueado até a troca obrigatória de senha.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-card__icon">&#128200;</div>
+      <h3>Estoque Seguro</h3>
+      <p>Movimentações usam <code>select_for_update()</code> para evitar condições de corrida. Saldo negativo é bloqueado por regra de serviço.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

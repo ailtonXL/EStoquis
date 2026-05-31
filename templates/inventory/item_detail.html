@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}{{ item.name }} — EStoquis{% endblock %}
+
+{% block content %}
+<div class="inv-layout">
+  {% include "inventory/_sidebar.html" %}
+
+  <div class="inv-content">
+    <div class="page-header">
+      <div>
+        <a class="back-link" href="{% url 'inventory-items' %}">&larr; Produtos</a>
+        <h1 class="page-title">{{ item.name }}</h1>
+        <code class="sku-tag">{{ item.sku }}</code>
+      </div>
+    </div>
+
+    <!-- Info card -->
+    <div class="card info-grid">
+      <div>
+        <p class="info-label">Quantidade Atual</p>
+        <p class="info-value {% if item.is_low_stock %}text--warn{% endif %}">{{ item.quantity }}</p>
+      </div>
+      <div>
+        <p class="info-label">Qtd. Mínima</p>
+        <p class="info-value">{{ item.min_quantity }}</p>
+      </div>
+      <div>
+        <p class="info-label">Preço Unit.</p>
+        <p class="info-value">{% if item.unit_price %}R$ {{ item.unit_price }}{% else %}—{% endif %}</p>
+      </div>
+      <div>
+        <p class="info-label">Categoria</p>
+        <p class="info-value">{{ item.category.name|default:"—" }}</p>
+      </div>
+      <div>
+        <p class="info-label">Fornecedor</p>
+        <p class="info-value">{{ item.supplier.name|default:"—" }}</p>
+      </div>
+      <div>
+        <p class="info-label">Status</p>
+        <p class="info-value">
+          {% if item.is_low_stock %}
+            <span class="badge badge--red">Estoque Baixo</span>
+          {% else %}
+            <span class="badge badge--green">Normal</span>
+          {% endif %}
+        </p>
+      </div>
+      {% if item.description %}
+      <div style="grid-column:1/-1;">
+        <p class="info-label">Descrição</p>
+        <p class="info-value muted">{{ item.description }}</p>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Registrar movimentação -->
+    <div class="card" style="margin-top:1.5rem;">
+      <h3 style="margin-bottom:1rem;">Registrar Movimentação</h3>
+      <div class="form-grid form-grid--compact">
+        <label class="form-group">
+          <span>Tipo</span>
+          <select id="mv-type" class="input">
+            <option value="ENTRY">Entrada</option>
+            <option value="EXIT">Saída</option>
+          </select>
+        </label>
+        <label class="form-group">
+          <span>Quantidade</span>
+          <input type="number" id="mv-qty" class="input" value="1" min="1" />
+        </label>
+        <label class="form-group">
+          <span>Observação</span>
+          <input type="text" id="mv-note" class="input" placeholder="Opcional" />
+        </label>
+      </div>
+      <div style="display:flex;gap:.75rem;margin-top:1rem;align-items:center;">
+        <button class="btn btn--primary" id="btn-register-mv">Registrar</button>
+        <p id="mv-msg" style="font-size:.85rem;"></p>
+      </div>
+    </div>
+
+    <!-- Histórico de movimentações -->
+    <section class="section" style="margin-top:2rem;">
+      <h2 class="section-title">Histórico</h2>
+      <div class="table-wrap" id="movements-wrap">
+        {% if movements %}
+        <table class="table">
+          <thead>
+            <tr><th>Tipo</th><th>Qtd.</th><th>Observação</th><th>Data</th></tr>
+          </thead>
+          <tbody id="movements-body">
+            {% for m in movements %}
+            <tr>
+              <td>
+                {% if m.movement_type == "ENTRY" %}
+                  <span class="badge badge--green">Entrada</span>
+                {% else %}
+                  <span class="badge badge--red">Saída</span>
+                {% endif %}
+              </td>
+              <td>{{ m.quantity }}</td>
+              <td class="muted">{{ m.note|default:"—" }}</td>
+              <td class="muted">{{ m.created_at }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <p class="empty-state" id="no-movements">Nenhuma movimentação registrada.</p>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+</div>
+
+{% load static %}
+<script>
+  const ITEM_ID = {{ item.id }};
+  const CSRF_TOKEN = "{{ csrf_token }}";
+</script>
+<script src="{% static 'js/inventory.js' %}"></script>
+{% endblock %}

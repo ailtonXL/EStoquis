@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Não encontrado — EStoquis{% endblock %}
+{% block content %}
+<div style="text-align:center;padding:6rem 1rem;">
+  <p style="font-size:4rem;margin-bottom:1rem;">&#128269;</p>
+  <h1 style="font-size:1.75rem;font-weight:700;margin-bottom:.5rem;">Item não encontrado</h1>
+  <p style="color:var(--muted);margin-bottom:2rem;">O produto que você procura não existe ou foi removido.</p>
+  <a class="btn btn--primary" href="{% url 'inventory-items' %}">Voltar para Produtos</a>
+</div>
+{% endblock %}

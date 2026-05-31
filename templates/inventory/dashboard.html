@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — EStoquis{% endblock %}
+
+{% block content %}
+<div class="inv-layout">
+  {% include "inventory/_sidebar.html" %}
+
+  <div class="inv-content">
+    <div class="page-header">
+      <h1 class="page-title">Dashboard</h1>
+      <span class="page-sub">Visão geral do estoque</span>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-card__icon">&#128230;</span>
+        <div>
+          <p class="stat-card__label">Itens Ativos</p>
+          <p class="stat-card__value">{{ stats.total_items }}</p>
+        </div>
+      </div>
+      <div class="stat-card stat-card--warn">
+        <span class="stat-card__icon">&#9888;</span>
+        <div>
+          <p class="stat-card__label">Estoque Baixo</p>
+          <p class="stat-card__value">{{ stats.low_stock_count }}</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-card__icon">&#128200;</span>
+        <div>
+          <p class="stat-card__label">Qtd. Total</p>
+          <p class="stat-card__value">{{ stats.total_quantity }}</p>
+        </div>
+      </div>
+    </div>
+
+    <section class="section">
+      <h2 class="section-title">Últimas Movimentações</h2>
+      {% if stats.recent_movements %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>SKU</th>
+              <th>Produto</th>
+              <th>Tipo</th>
+              <th>Qtd.</th>
+              <th>Observação</th>
+              <th>Data</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for m in stats.recent_movements %}
+            <tr>
+              <td><code>{{ m.item_sku }}</code></td>
+              <td>{{ m.item_name }}</td>
+              <td>
+                {% if m.movement_type == "ENTRY" %}
+                  <span class="badge badge--green">Entrada</span>
+                {% else %}
+                  <span class="badge badge--red">Saída</span>
+                {% endif %}
+              </td>
+              <td>{{ m.quantity }}</td>
+              <td class="muted">{{ m.note|default:"—" }}</td>
+              <td class="muted">{{ m.created_at }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="empty-state">Nenhuma movimentação registrada ainda.</p>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

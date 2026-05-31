@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Produtos — EStoquis{% endblock %}
+
+{% block content %}
+<div class="inv-layout">
+  {% include "inventory/_sidebar.html" %}
+
+  <div class="inv-content">
+    <div class="page-header">
+      <h1 class="page-title">Produtos</h1>
+      <button class="btn btn--primary" id="btn-new-item">+ Novo Produto</button>
+    </div>
+
+    <!-- Formulário inline de criação -->
+    <div class="card" id="form-new-item" style="display:none;margin-bottom:1.5rem;">
+      <h3 style="margin-bottom:1rem;">Novo Produto</h3>
+      <div class="form-grid">
+        <label class="form-group">
+          <span>SKU *</span>
+          <input type="text" id="f-sku" class="input" placeholder="EX-001" />
+        </label>
+        <label class="form-group">
+          <span>Nome *</span>
+          <input type="text" id="f-name" class="input" placeholder="Nome do produto" />
+        </label>
+        <label class="form-group">
+          <span>Categoria</span>
+          <select id="f-category" class="input">
+            <option value="">— sem categoria —</option>
+            {% for cat in categories %}
+            <option value="{{ cat.id }}">{{ cat.name }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label class="form-group">
+          <span>Fornecedor</span>
+          <select id="f-supplier" class="input">
+            <option value="">— sem fornecedor —</option>
+            {% for sup in suppliers %}
+            <option value="{{ sup.id }}">{{ sup.name }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label class="form-group">
+          <span>Qtd. Inicial</span>
+          <input type="number" id="f-qty" class="input" value="0" min="0" />
+        </label>
+        <label class="form-group">
+          <span>Qtd. Mínima</span>
+          <input type="number" id="f-min-qty" class="input" value="0" min="0" />
+        </label>
+        <label class="form-group">
+          <span>Preço Unit. (R$)</span>
+          <input type="number" id="f-price" class="input" step="0.01" min="0" placeholder="0.00" />
+        </label>
+        <label class="form-group" style="grid-column:1/-1;">
+          <span>Descrição</span>
+          <textarea id="f-desc" class="input" rows="2" placeholder="Descrição opcional"></textarea>
+        </label>
+      </div>
+      <div style="display:flex;gap:.75rem;margin-top:1rem;">
+        <button class="btn btn--primary" id="btn-save-item">Salvar</button>
+        <button class="btn btn--ghost" id="btn-cancel-item">Cancelar</button>
+      </div>
+      <p id="form-msg" style="margin-top:.5rem;font-size:.85rem;"></p>
+    </div>
+
+    <!-- Tabela de produtos -->
+    {% if items %}
+    <div class="table-wrap">
+      <table class="table" id="items-table">
+        <thead>
+          <tr>
+            <th>SKU</th>
+            <th>Nome</th>
+            <th>Categoria</th>
+            <th>Fornecedor</th>
+            <th>Qtd.</th>
+            <th>Mín.</th>
+            <th>Preço Unit.</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+          <tr class="{% if item.is_low_stock %}row--warn{% endif %}">
+            <td><code>{{ item.sku }}</code></td>
+            <td>{{ item.name }}</td>
+            <td class="muted">{{ item.category.name|default:"—" }}</td>
+            <td class="muted">{{ item.supplier.name|default:"—" }}</td>
+            <td><strong>{{ item.quantity }}</strong></td>
+            <td class="muted">{{ item.min_quantity }}</td>
+            <td class="muted">{% if item.unit_price %}R$ {{ item.unit_price }}{% else %}—{% endif %}</td>
+            <td>
+              {% if item.is_low_stock %}
+                <span class="badge badge--red">Baixo</span>
+              {% else %}
+                <span class="badge badge--green">OK</span>
+              {% endif %}
+            </td>
+            <td>
+              <a class="btn btn--ghost btn--sm" href="{% url 'inventory-item-detail' item.id %}">Ver</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="empty-state">Nenhum produto cadastrado. Clique em <strong>+ Novo Produto</strong> para começar.</p>
+    {% endif %}
+  </div>
+</div>
+
+{% load static %}
+<script src="{% static 'js/inventory.js' %}"></script>
+{% endblock %}
